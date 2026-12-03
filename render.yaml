@@ -1,0 +1,24 @@
+# Blueprint de Render: crea el servicio web a partir del Dockerfile.
+# Los valores marcados con sync: false se capturan en el panel de Render (no se versionan).
+services:
+  - type: web
+    name: minimusic-rcrds
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/estados
+    envVars:
+      - key: DB_URL
+        sync: false   # jdbc:postgresql://<host>:5433/yugabyte?sslmode=require
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_USER
+        sync: false   # cuenta de Gmail remitente
+      - key: MAIL_PASSWORD
+        sync: false   # contrasena de aplicacion de Google
+      - key: PUBLIC_URL
+        sync: false   # https://minimusic-rcrds.onrender.com
+      - key: CORS_ORIGINS
+        value: http://localhost:4200
