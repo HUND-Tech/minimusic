@@ -460,39 +460,6 @@ entorno del servicio, nunca en el repositorio.
 \end{itemize}
 
 %################################################
-\section{\color{colorIPN}{Código fuente y accesos}}
-
-\begin{table}[H]
-	\centering
-	\footnotesize
-	\begin{tabularx}{\textwidth}{p{4.5cm}|X}
-		\toprule
-		\textbf{Elemento} & \textbf{Valor} \\
-		\midrule
-		Repositorio (código fuente) & \url{\repo} \\
-		URL pública de la aplicación & \url{\urlapi} \\
-		Swagger UI & \url{\urlapi/swagger-ui.html} \\
-		\midrule
-		Base de datos & YugabyteDB Aeon (YSQL, compatible con PostgreSQL) \\
-		Host & \texttt{\dbhost} \\
-		Puerto & \texttt{5433} (SSL requerido: \texttt{sslmode=require}) \\
-		Nombre de la base & \texttt{minimusic} \\
-		Usuario & \texttt{\dbuser} \\
-		Contraseña & \texttt{\dbpassword} \\
-		\midrule
-		Usuario de prueba (administrador) & \texttt{admin.carlos} / \texttt{admin000} \\
-		Usuario de prueba (evaluador A\&R) & \texttt{diego.marroquin} / \texttt{eval1234} \\
-		Usuario de prueba (artista) & \texttt{nova.ray} / \texttt{pass1234} \\
-		\bottomrule
-	\end{tabularx}
-	\caption{Credenciales y accesos para la validación}
-	\label{tab:accesos}
-\end{table}
-
-El plan gratuito de Render suspende el servicio después de 15 minutos sin tráfico; la primera petición posterior
-puede tardar alrededor de un minuto mientras se reactiva.
-
-%################################################
 \section{\color{colorIPN}{Conclusión}}
 
 En este avance el modelo relacional del primer entregable se transformó en un sistema completo y publicado. La
