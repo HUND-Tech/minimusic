@@ -17,3 +17,6 @@ frontend/.angular/
 # Documento de credenciales con contrasenas reales
 CREDENCIALES-entrega.md
 !deploy/.env.example
+
+# Paquete de entrega (incluye credenciales)
+Entrega_*.zip
