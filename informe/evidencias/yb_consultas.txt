@@ -1,0 +1,32 @@
+﻿== Tablas de la base minimusic ==
+            List of relations
+ Schema |      Name       | Type  | Owner 
+--------+-----------------+-------+-------
+ public | archivo         | table | admin
+ public | artist_approved | table | admin
+ public | contrato        | table | admin
+ public | demo            | table | admin
+ public | direccion       | table | admin
+ public | estado          | table | admin
+ public | genero          | table | admin
+ public | login_sys       | table | admin
+ public | logs_estado     | table | admin
+ public | persona         | table | admin
+ public | rol             | table | admin
+(11 rows)
+
+== Estado actual de cada demo (ultimo registro de logs_estado) ==
+ id_demo |   nombre_demo    |     artista     |   genero    | estado_actual 
+---------+------------------+-----------------+-------------+---------------
+       1 | Luz de Neon      | Nova Ray        | Pop         | Aprobado
+       2 | Concreto y Fuego | Kilo Beats      | Hip-Hop     | Aprobado
+       3 | Noches sin Ti    | The Velvet Owls | Rock        | En revision
+       4 | Pulso Digital    | Nova Ray        | Electronica | Rechazado
+       5 | Eco de Verano    | Kilo Beats      | Rock        | Pendiente
+(5 rows)
+
+== Archivos guardados (tabla archivo) ==
+ id_archivo | nombre_original | tipo_mime | tamanio_bytes | categoria | fecha_subida 
+------------+-----------------+-----------+---------------+-----------+--------------
+(0 rows)
+
