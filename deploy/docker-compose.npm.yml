@@ -1,0 +1,32 @@
+# Variante para un servidor que ya tiene Nginx Proxy Manager (NPM) y cloudflared:
+# solo se levanta la app y se conecta a la red de Docker donde vive NPM.
+# En NPM se crea un Proxy Host: <DOMINIO> -> minimusic-app : 8080 (http).
+# Uso: en .env pon RED_PROXY=<red de NPM> y ejecuta
+#      docker compose -f docker-compose.npm.yml up -d --build
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: minimusic:latest
+    container_name: minimusic-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8080"
+      PUBLIC_URL: "https://${DOMINIO}"
+    expose:
+      - "8080"
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/estados"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+networks:
+  proxy:
+    external: true
+    name: ${RED_PROXY}
