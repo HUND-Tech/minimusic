@@ -1,0 +1,35 @@
+# Variante para servidores sin IP publica fija ni puertos abiertos (por ejemplo, un equipo en casa):
+# Cloudflare Tunnel publica la app en el dominio con HTTPS, sin abrir los puertos 80/443.
+# Uso: en .env agrega TUNNEL_TOKEN (Cloudflare Zero Trust > Networks > Tunnels) y ejecuta
+#      docker compose -f docker-compose.tunnel.yml up -d --build
+# En el tunel, el "Public hostname" debe apuntar al servicio http://app:8080
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: minimusic:latest
+    container_name: minimusic-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8080"
+      PUBLIC_URL: "https://${DOMINIO}"
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/estados"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: minimusic-tunnel
+    restart: unless-stopped
+    depends_on:
+      - app
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
