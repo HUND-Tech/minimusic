@@ -117,7 +117,8 @@ En este segundo avance el diseño se convierte en una aplicación funcional y de
 	\item Se integró la \textbf{gestión de archivos}: pistas \texttt{.mp3}, portadas y contratos en PDF.
 	\item Se integró el \textbf{envío automático de correos} por SMTP de Gmail en cada etapa del demo.
 	\item Toda la API está documentada con \textbf{Swagger UI} (springdoc-openapi).
-	\item Se desarrolló un \textbf{cliente web en Angular} y todo se publicó en \textbf{Render} con una URL pública.
+	\item Se desarrolló un \textbf{cliente web en Angular} y todo se publicó con URL pública en dos sitios:
+	      \textbf{Render} (\url{\urlapi}) y un \textbf{servidor propio} Ubuntu (\url{\urlserver}).
 \end{itemize}
 
 %################################################
@@ -401,7 +402,8 @@ usuario no espera a Gmail y, si el envío falla, la operación principal no se r
 (25, 465 y 587); en el servicio desplegado el envío termina en \texttt{Connect timed out} hacia
 \texttt{smtp.gmail.com:587} (Figura~\ref{img:render-logs}). Gracias al envío asíncrono la operación del demo no se
 ve afectada. Las capturas de correo se obtuvieron con la misma imagen Docker ejecutada localmente, con la misma
-configuración de Gmail; en un plan de pago de Render el envío funciona sin cambios en el código.
+configuración de Gmail; en un plan de pago de Render el envío funciona sin cambios en el código. En el despliegue
+del servidor propio (\url{\urlserver}) el puerto 587 no está bloqueado y los correos se envían desde producción.
 
 \evidencia{30_correo_recibido.jpg}{Correo de confirmación de recepción de un demo}{correo-recibido}
 \evidencia{32_correo_revision.jpg}{Correo de cambio de estado con las observaciones del evaluador}{correo-revision}
@@ -415,7 +417,8 @@ Se integró \texttt{springdoc-openapi-starter-webmvc-ui}. Cada controlador tiene
 \texttt{@Operation} con resumen y descripción, sus parámetros \texttt{@Parameter} y sus posibles respuestas
 \texttt{@ApiResponse} (incluido el esquema \texttt{ErrorDTO}). Los DTO tienen \texttt{@Schema} con ejemplos, así
 \emph{Try it out} ya viene con datos válidos. La especificación se publica en \url{\urlapi/v3/api-docs} y la
-interfaz en \url{\urlapi/swagger-ui.html}.
+interfaz en \url{\urlapi/swagger-ui.html}. En el servidor propio están en \url{\urlserver/v3/api-docs} y
+\url{\urlserver/swagger-ui.html}.
 
 \evidencia{10_swagger_inicio.jpg}{Swagger UI del API desplegado}{swagger}
 \evidencia{11_swagger_subir.jpg}{Operación multipart para subir un demo con su pista y portada}{swagger-subir}
@@ -445,6 +448,32 @@ entorno del servicio, nunca en el repositorio.
 
 \evidencia{40_render_servicio.jpg}{Servicio web publicado en Render}{render}
 \evidencia{41_render_logs.jpg}{Registro del arranque de la API en Render}{render-logs}
+
+\subsection{Servidor propio (\texttt{minimusic.osm-tech.net})}
+
+La misma imagen se desplegó también en un servidor Ubuntu propio con Docker Compose
+(\texttt{deploy/docker-compose.npm.yml}). El contenedor \texttt{minimusic-app} se conecta a la red de
+\textbf{Nginx Proxy Manager}, que enruta el subdominio hacia el puerto 8080 de la app; la publicación a Internet se
+hace con un \textbf{Cloudflare Tunnel}, por lo que el servidor no abre puertos y el certificado HTTPS lo pone
+Cloudflare. La app usa la misma base de YugabyteDB que Render, así que ambas URL muestran los mismos datos. A
+diferencia de Render, este servidor no está suspendido por inactividad y sí permite el envío de correos por SMTP.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{ll}
+		\toprule
+		\textbf{Recurso} & \textbf{URL} \\
+		\midrule
+		Aplicación web & \url{\urlserver} \\
+		Swagger UI     & \url{\urlserver/swagger-ui.html} \\
+		API (ejemplo)  & \url{\urlserver/api/estados} \\
+		\bottomrule
+	\end{tabular}
+	\caption{Accesos del despliegue en el servidor propio}
+	\label{tab:servidor}
+\end{table}
+
+\evidencia{42_server_app.jpg}{Swagger UI servido desde el servidor propio (el selector de servidores muestra el dominio)}{server-app}
 
 %################################################
 \section{\color{colorIPN}{Pruebas}}
