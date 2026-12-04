@@ -1,0 +1,43 @@
+# Despliegue en un servidor propio (Ubuntu): la app + Caddy como proxy HTTPS (Let's Encrypt automatico).
+# Uso: cp .env.example .env  ->  editar .env  ->  docker compose up -d --build
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: minimusic:latest
+    container_name: minimusic-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8080"
+      PUBLIC_URL: "https://${DOMINIO}"
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/estados"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: minimusic-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

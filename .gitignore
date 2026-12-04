@@ -16,3 +16,4 @@ frontend/.angular/
 *credentials*.txt
 # Documento de credenciales con contrasenas reales
 CREDENCIALES-entrega.md
+!deploy/.env.example
