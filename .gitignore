@@ -14,3 +14,5 @@ frontend/.angular/
 *.env
 .env*
 *credentials*.txt
+# Documento de credenciales con contrasenas reales
+CREDENCIALES-entrega.md
