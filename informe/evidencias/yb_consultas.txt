@@ -1,4 +1,4 @@
-﻿== Tablas de la base minimusic ==
+== Tablas de la base minimusic ==
             List of relations
  Schema |      Name       | Type  | Owner 
 --------+-----------------+-------+-------
@@ -16,17 +16,21 @@
 (11 rows)
 
 == Estado actual de cada demo (ultimo registro de logs_estado) ==
- id_demo |   nombre_demo    |     artista     |   genero    | estado_actual 
----------+------------------+-----------------+-------------+---------------
-       1 | Luz de Neon      | Nova Ray        | Pop         | Aprobado
-       2 | Concreto y Fuego | Kilo Beats      | Hip-Hop     | Aprobado
-       3 | Noches sin Ti    | The Velvet Owls | Rock        | En revision
-       4 | Pulso Digital    | Nova Ray        | Electronica | Rechazado
-       5 | Eco de Verano    | Kilo Beats      | Rock        | Pendiente
-(5 rows)
+ id_demo |    nombre_demo     |     artista     |   genero    | estado_actual 
+---------+--------------------+-----------------+-------------+---------------
+       1 | Luz de Neon        | Nova Ray        | Pop         | Aprobado
+       2 | Concreto y Fuego   | Kilo Beats      | Hip-Hop     | Aprobado
+       3 | Noches sin Ti      | The Velvet Owls | Rock        | En revision
+       4 | Pulso Digital      | Nova Ray        | Electronica | Rechazado
+       5 | Eco de Verano      | Kilo Beats      | Rock        | Pendiente
+     101 | Medianoche en Neon | Nova Ray        | Pop         | Aprobado
+(6 rows)
 
 == Archivos guardados (tabla archivo) ==
- id_archivo | nombre_original | tipo_mime | tamanio_bytes | categoria | fecha_subida 
-------------+-----------------+-----------+---------------+-----------+--------------
-(0 rows)
+ id_archivo |    nombre_original    |    tipo_mime    | tamanio_bytes | categoria |        fecha_subida        
+------------+-----------------------+-----------------+---------------+-----------+----------------------------
+          1 | medianoche.mp3        | audio/mpeg      |        159721 | AUDIO     | 2026-12-04 02:50:04.526239
+          2 | portada_vinilo.png    | image/png       |          9743 | PORTADA   | 2026-12-04 02:50:05.42894
+          3 | contrato_demo_101.pdf | application/pdf |          1984 | CONTRATO  | 2026-12-04 02:50:16.63735
+(3 rows)
 

@@ -256,7 +256,11 @@ del primer avance).
 
 \evidencia{03_yb_cluster.jpg}{Clúster de YugabyteDB Aeon activo}{yb-cluster}
 \evidencia{04_yb_tablas.jpg}{Tablas de la base \texttt{minimusic} en la consola YSQL}{yb-tablas}
-\evidencia{05_yb_consulta.jpg}{Consulta del estado actual de cada demo ejecutada en la nube}{yb-consulta}
+Las consultas de validación (\texttt{consultas\_validacion.sql}) se ejecutaron con \texttt{psql} contra la base en
+la nube después de usar la aplicación desplegada; muestran las 11 tablas, el estado actual de cada demo y los
+archivos subidos:
+
+\lstinputlisting[language={}, numbers=none, basicstyle=\scriptsize\ttfamily, caption={Consultas ejecutadas en YugabyteDB}]{evidencias/yb_consultas.txt}
 
 El script completo (DDL y DML) se entrega como \texttt{minimusic.sql}; un extracto con la tabla nueva:
 
@@ -362,7 +366,7 @@ static boolean esMp3(byte[] d) {
 
 \evidencia{24_app_subir.jpg}{Formulario de subida de demo en el cliente Angular}{app-subir}
 \evidencia{22_app_detalle.jpg}{Demo subido: portada y reproductor de la pista guardada en la base de datos}{app-detalle}
-\evidencia{05b_yb_archivos.jpg}{Archivos guardados en la tabla \texttt{archivo} de YugabyteDB}{yb-archivos}
+La tabla \texttt{archivo} de YugabyteDB guarda la pista, la portada y el contrato del demo subido a la aplicación desplegada (ver la última consulta del Código de consultas en YugabyteDB).
 
 %################################################
 \section{\color{colorIPN}{Envío de correos (SMTP de Gmail)}}
@@ -392,6 +396,12 @@ usuario no espera a Gmail y, si el envío falla, la operación principal no se r
 	\caption{Correos que envía el sistema}
 	\label{tab:correos}
 \end{table}
+
+\textbf{Nota sobre Render.} El plan gratuito de Render bloquea las conexiones salientes a los puertos SMTP
+(25, 465 y 587); en el servicio desplegado el envío termina en \texttt{Connect timed out} hacia
+\texttt{smtp.gmail.com:587} (Figura~\ref{img:render-logs}). Gracias al envío asíncrono la operación del demo no se
+ve afectada. Las capturas de correo se obtuvieron con la misma imagen Docker ejecutada localmente, con la misma
+configuración de Gmail; en un plan de pago de Render el envío funciona sin cambios en el código.
 
 \evidencia{30_correo_recibido.jpg}{Correo de confirmación de recepción de un demo}{correo-recibido}
 \evidencia{31_correo_aprobado.jpg}{Correo de demo aprobado con el contrato PDF adjunto}{correo-aprobado}
