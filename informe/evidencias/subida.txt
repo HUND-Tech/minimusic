@@ -1,0 +1,16 @@
+$ curl -X POST $API/api/demos/subir \
+    -F nombreDemo="Medianoche en Neon" -F album="Neon EP" -F anio=2026 \
+    -F nPista=1 -F nDisco=1 -F bpm=118 -F compartir=true -F idGenero=1 -F idPersona=1 \
+    -F audio=@medianoche.mp3 -F portada=@portada_vinilo.png
+HTTP/1.1 201 Created
+{"idDemo":6,"nombreDemo":"Medianoche en Neon","album":"Neon EP","anio":2026,"bpm":118,
+ "dirLink":"/api/archivos/1","portadaLink":"/api/archivos/2","genero":"Pop",
+ "artista":"Nova Ray","estadoActual":"Pendiente"}
+
+$ curl -I -H "Range: bytes=0-1023" $API/api/archivos/1
+HTTP/1.1 206 Partial Content
+Content-Type: audio/mpeg
+
+$ curl -F audio=@falso.mp3 ... $API/api/demos/subir      (texto renombrado a .mp3)
+HTTP/1.1 400 Bad Request
+{"status":400,"mensaje":"La pista debe ser un archivo de audio .mp3 valido"}

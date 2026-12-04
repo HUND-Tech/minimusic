@@ -1,0 +1,512 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+	\usepackage[utf8]{inputenc}
+	\usepackage[T1]{fontenc}
+	\usepackage{newtxtext}
+\fi
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\.\do\=\do\-\do\/\do\_\do\:}
+\makeatother
+
+% Figura de evidencia: archivo, pie de figura, etiqueta.
+% Si la imagen aun no existe se dibuja un recuadro indicando que captura falta.
+\newcommand{\evidencia}[3]{%
+	\begin{figure}[H]
+		\centering
+		\IfFileExists{imagenes/#1}{%
+			\includegraphics[width=0.92\textwidth,height=0.34\textheight,keepaspectratio]{#1}}{%
+			\fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering\color{colorIPN}Captura pendiente: \texttt{\detokenize{#1}}}}}
+		\caption{#2}
+		\label{img:#3}
+	\end{figure}}
+
+\lstdefinestyle{codigo}{
+	basicstyle=\footnotesize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	tabsize=4,
+	columns=fullflexible,
+	keepspaces,
+	breaklines=true,
+	showstringspaces=false,
+	commentstyle=\color{Violet},
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM}
+}
+\lstset{style=codigo, language=Java}
+\renewcommand\lstlistingname{Código}
+\renewcommand\lstlistlistingname{Índice de códigos}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+% Datos de despliegue (se completan al publicar el servicio)
+\input{datos}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+%#########################################################
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\huge\Large \color{colorIPN}{Web Client and Backend Development Frameworks}.\par}
+	\vspace{1.5cm}
+	{\huge\Large \color{colorESCOM}{P2: Segundo Avance del Proyecto [MiniMusic RCRDS]}\par}
+	\vspace{1.5cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par} \hfill \break
+	\vspace{0.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno 1: Alexis Gael Pérez Rodríguez}\par} \hfill \break
+	{\Large\itshape \color{colorIPN}{aperezr1701@alumno.ipn.com}\par} \hfill \break
+	\vspace{0.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno 2: Irving Axel Rodríguez Cuautle}\par} \hfill \break
+	{\Large\itshape \color{colorIPN}{irodriguezc1801@alumno.ipn.mx}\par} \hfill \break
+	\vspace{0.5cm}
+	{\Large\itshape \color{colorIPN}{7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\listoftables
+\pagebreak
+\pagenumbering{arabic}
+
+%################################################
+\section{\color{colorIPN}{Introducción}}
+
+En el primer avance se modeló la base de datos relacional de \textbf{MiniMusic RCRDS}, un sistema para que el
+departamento de Artistas y Repertorio (A\&R) de un sello discográfico reciba, clasifique, evalúe y dé seguimiento
+a los demos musicales que envían los artistas independientes. Ese modelo resolvía la pérdida de propuestas, la
+duplicidad de revisiones y la falta de historial que provoca gestionar los demos con correos y carpetas compartidas.
+
+En este segundo avance el diseño se convierte en una aplicación funcional y desplegada en la nube:
+
+\begin{itemize}
+	\item La base de datos se migró de MySQL a \textbf{YugabyteDB Aeon}, compatible con PostgreSQL.
+	\item Se construyó una \textbf{API REST con Spring Boot 4} que implementa la lógica de negocio completa
+	      (CRUD de todas las entidades, reglas de evaluación, contratos y reportes).
+	\item Se integró la \textbf{gestión de archivos}: pistas \texttt{.mp3}, portadas y contratos en PDF.
+	\item Se integró el \textbf{envío automático de correos} por SMTP de Gmail en cada etapa del demo.
+	\item Toda la API está documentada con \textbf{Swagger UI} (springdoc-openapi).
+	\item Se desarrolló un \textbf{cliente web en Angular} y todo se publicó en \textbf{Render} con una URL pública.
+\end{itemize}
+
+%################################################
+\section{\color{colorIPN}{Arquitectura del sistema desplegado}}
+
+El sistema sigue una arquitectura cliente--servidor de tres capas. El cliente Angular se ejecuta en el navegador y
+consume la API REST; la API concentra la lógica de negocio y es la única que accede a la base de datos y al servidor
+de correo. Frontend y backend se empaquetan en una sola imagen Docker, de modo que la misma URL pública sirve la
+interfaz (\texttt{/}), la API (\texttt{/api/...}) y la documentación (\texttt{/swagger-ui.html}).
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+			nodo/.style={draw, rounded corners, align=center, minimum width=3.4cm, minimum height=1.1cm, fill=white},
+			flecha/.style={-{Stealth[length=2.5mm]}, thick},
+			font=\small]
+		\node[nodo, fill=colorESCOM!10] (nav) {Navegador\\ \footnotesize Cliente Angular 22};
+		\node[nodo, right=3.2cm of nav, fill=colorIPN!8] (api) {API REST Spring Boot 4\\ \footnotesize Java 25 · Tomcat};
+		\node[nodo, below=1.4cm of api, xshift=-2.4cm, fill=green!8] (db) {YugabyteDB Aeon\\ \footnotesize PostgreSQL (YSQL) · SSL};
+		\node[nodo, below=1.4cm of api, xshift=2.4cm, fill=orange!10] (mail) {Gmail SMTP\\ \footnotesize 587 · STARTTLS};
+		\begin{scope}[on background layer]
+			\node[draw, dashed, rounded corners, inner sep=8pt, fit=(api), label={[font=\footnotesize]above:Render · contenedor Docker}] {};
+		\end{scope}
+		\draw[flecha] (nav) -- node[above, font=\footnotesize] {HTTPS / JSON} node[below, font=\footnotesize] {multipart} (api);
+		\draw[flecha] (api) -- node[left, font=\footnotesize] {JDBC + JPA} (db);
+		\draw[flecha] (api) -- node[right, font=\footnotesize] {JavaMail} (mail);
+	\end{tikzpicture}
+	\caption{Arquitectura del sistema desplegado}
+	\label{img:arquitectura}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabularx}{\textwidth}{p{3.2cm}|p{5cm}|X}
+		\toprule
+		\textbf{Capa} & \textbf{Tecnología} & \textbf{Uso en el proyecto} \\
+		\midrule
+		Cliente web & Angular 22 (standalone, signals, Reactive Forms) & Pantallas por rol: artista, evaluador y administrador \\
+		API REST & Spring Boot 4.1.1, Spring Web MVC, Java 25 & Controladores REST de las 11 tablas, reportes, archivos y correo \\
+		Validación & Bean Validation (Jakarta) & Reglas de los DTO (\texttt{@NotBlank}, \texttt{@Size}, \texttt{@Positive}, \texttt{@Email}) \\
+		Persistencia & Spring Data JPA + Hibernate 7 & Repositorios, consultas JPQL y \texttt{@EntityGraph} \\
+		Base de datos & YugabyteDB Aeon (YSQL, compatible con PostgreSQL) & Instancia en la nube, conexión con SSL \\
+		Archivos & Columna \texttt{BYTEA} + \texttt{MultipartFile} & Pistas \texttt{.mp3}, portadas y contratos PDF \\
+		Correo & Spring Mail (\texttt{JavaMailSender}, \texttt{MimeMessageHelper}) & Correos HTML con adjunto, envío asíncrono (\texttt{@Async}) \\
+		PDF & OpenPDF 2.0.3 & Reporte de demos y contrato de grabación \\
+		Documentación & springdoc-openapi 3.2.1 (Swagger UI) & Documentación interactiva de todos los endpoints \\
+		Despliegue & Docker (multi-etapa) + Render & Imagen única con frontend y backend \\
+		Control de versiones & Git + GitHub & Repositorio \url{\repo} \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Tecnologías del sistema}
+	\label{tab:tecnologias}
+\end{table}
+
+\subsection{\color{colorESCOM}{Organización del código}}
+
+El backend se organiza por módulo de negocio; cada módulo contiene sus capas \texttt{domain} (entidades JPA),
+\texttt{dto}, \texttt{repository}, \texttt{service} y \texttt{controller}:
+
+\begin{lstlisting}[language={}, numbers=none]
+com.ipn.mx.minimusic
+|-- catalogo      Genero, Rol, Estado (servicio CRUD generico para catalogos)
+|-- persona       Persona y Direccion
+|-- auth          LoginSys: inicio de sesion y cuentas (hash SHA-256)
+|-- archivo       Subida, validacion, almacenamiento y descarga de archivos
+|-- demo          Demos: alta con audio y portada, filtros, reemplazo de archivos
+|-- bitacora      LogsEstado: evaluacion y estado actual de cada demo
+|-- contrato      Contratos: generacion del PDF y contrato firmado
+|-- autorizacion  ArtistApproved: consentimiento del artista
+|-- correo        CorreoService (SMTP) y NotificacionService (@Async)
+|-- reporte       Reporte global por estado (JSON y PDF)
+|-- comun         Excepciones y manejador global de errores (ErrorDTO)
+`-- config        OpenAPI (Swagger) y CORS
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Flujo principal del negocio}}
+
+\begin{enumerate}
+	\item El artista sube su demo (datos, pista \texttt{.mp3} y portada). La API valida y guarda los archivos,
+	      registra el demo y crea su primer registro en la bitácora con el estado \emph{Pendiente}.
+	      El artista recibe un correo de confirmación.
+	\item Un evaluador A\&R cambia el estado (\emph{En revisión}, \emph{Aprobado} o \emph{Rechazado}) con sus
+	      observaciones. Cada cambio queda en \texttt{logs\_estado} y se notifica al artista por correo.
+	\item Al aprobarse, la API genera el contrato en PDF, lo registra en \texttt{contrato} y lo envía adjunto al
+	      artista, quien después sube la versión firmada y registra su autorización (\texttt{artist\_approved}).
+	\item El personal consulta el reporte global por estado, con filtros y exportación a PDF.
+\end{enumerate}
+
+%################################################
+\section{\color{colorIPN}{Base de datos en la nube}}
+
+\subsection{\color{colorESCOM}{Migración a YugabyteDB}}
+
+El script del primer avance se adaptó al dialecto de PostgreSQL, que es el que habla YugabyteDB (YSQL):
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabularx}{\textwidth}{p{4.2cm}|p{4.2cm}|X}
+		\toprule
+		\textbf{MySQL (primer avance)} & \textbf{PostgreSQL / YugabyteDB} & \textbf{Motivo} \\
+		\midrule
+		\texttt{INT AUTO\_INCREMENT} & \texttt{SERIAL} & Llaves primarias autoincrementales \\
+		\texttt{YEAR} & \texttt{SMALLINT} + \texttt{CHECK} & PostgreSQL no tiene tipo \texttt{YEAR} \\
+		\texttt{TINYINT(1)} & \texttt{BOOLEAN} & Banderas \texttt{compartir\_y\_n} y \texttt{yes\_no} \\
+		\texttt{DATETIME} & \texttt{TIMESTAMP} & Fecha del cambio de estado \\
+		\texttt{ENGINE=InnoDB} & (se elimina) & No aplica en PostgreSQL \\
+		\texttt{SHA2(...,256)} & hash precalculado en hexadecimal & Mismo formato que \texttt{encode(sha256(...),'hex')} \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Adaptaciones del script de MySQL a PostgreSQL}
+	\label{tab:migracion}
+\end{table}
+
+\subsection{\color{colorESCOM}{Cambios al modelo}}
+
+Para soportar los nuevos servicios, el modelo tuvo tres cambios:
+
+\begin{itemize}
+	\item \textbf{\texttt{persona.email}} (\texttt{VARCHAR(120) NOT NULL UNIQUE}): destino de las notificaciones por correo.
+	\item \textbf{\texttt{demo.portada\_link}}: ruta de la imagen de portada del demo.
+	\item \textbf{Nueva tabla \texttt{archivo}}: guarda el contenido binario (\texttt{BYTEA}) de audios, portadas y
+	      contratos, junto con su nombre, tipo MIME detectado, tamaño, categoría y fecha. Las columnas
+	      \texttt{demo.dir\_link}, \texttt{demo.portada\_link} y \texttt{contrato.url\_contrato\_*} apuntan a
+	      \texttt{/api/archivos/\{id\}}. Se guardan en la base de datos porque el disco de los contenedores de
+	      Render es efímero y se borra en cada despliegue.
+\end{itemize}
+
+El estado actual de un demo se sigue obteniendo del último registro de \texttt{logs\_estado} (normalización 3FN
+del primer avance).
+
+\evidencia{01_modelo_relacional_discografica_v2.png}{Modelo relacional del primer avance; sobre él se agregan \texttt{persona.email}, \texttt{demo.portada\_link} y la tabla \texttt{archivo}}{modelo}
+
+\subsection{\color{colorESCOM}{Instancia en la nube}}
+
+\evidencia{03_yb_cluster.jpg}{Clúster de YugabyteDB Aeon activo}{yb-cluster}
+\evidencia{04_yb_tablas.jpg}{Tablas de la base \texttt{minimusic} en la consola YSQL}{yb-tablas}
+\evidencia{05_yb_consulta.jpg}{Consulta del estado actual de cada demo ejecutada en la nube}{yb-consulta}
+
+El script completo (DDL y DML) se entrega como \texttt{minimusic.sql}; un extracto con la tabla nueva:
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE archivo (
+    id_archivo      SERIAL       PRIMARY KEY,
+    nombre_original VARCHAR(255) NOT NULL,
+    tipo_mime       VARCHAR(100) NOT NULL,
+    tamanio_bytes   BIGINT       NOT NULL,
+    categoria       VARCHAR(20)  NOT NULL,
+    datos           BYTEA        NOT NULL,
+    fecha_subida    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_archivo_categoria CHECK (categoria IN ('AUDIO', 'PORTADA', 'CONTRATO', 'OTRO'))
+);
+\end{lstlisting}
+
+%################################################
+\section{\color{colorIPN}{Backend: lógica de negocio}}
+
+Cada entidad tiene su controlador, servicio y repositorio con las operaciones CRUD. Los controladores reciben y
+devuelven DTO (\texttt{record} de Java), nunca entidades, para no exponer contraseñas ni relaciones perezosas.
+
+\begin{longtable}{p{3.4cm}|p{5.6cm}|p{7cm}}
+	\toprule
+	\textbf{Recurso} & \textbf{Rutas} & \textbf{Operaciones} \\
+	\midrule
+	\endhead
+	Géneros, roles, estados & \texttt{/api/generos}, \texttt{/api/roles}, \texttt{/api/estados} & CRUD de catálogos \\
+	Direcciones & \texttt{/api/direcciones} & CRUD \\
+	Personas & \texttt{/api/personas?idRol=} & CRUD con dirección anidada y filtro por rol \\
+	Acceso & \texttt{/api/auth/login}, \texttt{/api/logins} & Inicio de sesión y CRUD de cuentas \\
+	Demos & \texttt{/api/demos}, \texttt{/api/demos/subir}, \texttt{/api/demos/\{id\}/audio}, \texttt{/api/demos/\{id\}/portada} & CRUD, alta multipart con archivos, filtros por estado, género y artista \\
+	Bitácora & \texttt{/api/logs-estado?idDemo=} & Cambio de estado (evaluación), historial y CRUD \\
+	Contratos & \texttt{/api/contratos}, \texttt{/api/contratos/generar/\{idDemo\}}, \texttt{/api/contratos/\{id\}/firmado} & CRUD, generación del PDF y carga del firmado \\
+	Autorizaciones & \texttt{/api/autorizaciones} & CRUD del consentimiento del artista \\
+	Archivos & \texttt{/api/archivos}, \texttt{/api/archivos/\{id\}}, \texttt{/api/archivos/\{id\}/descargar} & Subir, listar, reproducir/mostrar, descargar y eliminar \\
+	Reportes & \texttt{/api/reportes/global}, \texttt{/api/reportes/demos?estado=}, \texttt{/api/reportes/demos/pdf} & Estado global, filtro por estado y PDF \\
+	Correos & \texttt{/api/correos/enviar}, \texttt{/api/correos/demos/\{id\}/notificar} & Correo libre con adjunto y reenvío del aviso de estado \\
+	\bottomrule
+	\caption{Recursos de la API REST}
+	\label{tab:endpoints}
+\end{longtable}
+
+\subsection{\color{colorESCOM}{Reglas de negocio}}
+
+\begin{itemize}
+	\item Solo una persona con rol \emph{Artista} puede ser dueña de un demo.
+	\item Un artista no puede cambiar el estado de un demo, y no se registra un estado igual al actual.
+	\item Al pasar a \emph{Aprobado} se genera el contrato automáticamente (una vez por demo).
+	\item Solo el artista dueño registra la autorización de su demo; hay una autorización por demo.
+	\item Un demo conserva siempre al menos un registro en la bitácora, porque de ahí se obtiene su estado.
+	\item Al eliminar un demo se eliminan también sus archivos, bitácora, contrato y autorización.
+\end{itemize}
+
+\subsection{\color{colorESCOM}{Manejo de errores}}
+
+Un \texttt{@RestControllerAdvice} traduce las excepciones a un cuerpo JSON uniforme (\texttt{ErrorDTO}) con el
+código HTTP adecuado: 400 (validación, con el detalle de cada campo), 401 (credenciales), 404 (registro inexistente),
+409 (regla de negocio, llave duplicada o foránea), 413 (archivo demasiado grande), 502 (Gmail rechazó el envío) y
+503 (correo sin configurar). Los errores no previstos devuelven 500 con un mensaje genérico y se registran completos
+en el log.
+
+\begin{lstlisting}[language={}, numbers=none]
+POST /api/logs-estado  {"idDemo":6,"idPersona":1,"idEstado":3}
+409 {"status":409,"error":"Conflict","mensaje":"Un artista no puede cambiar el estado de un demo"}
+\end{lstlisting}
+
+%################################################
+\section{\color{colorIPN}{Gestión de archivos}}
+
+El módulo \texttt{archivo} procesa, valida, almacena y recupera archivos:
+
+\begin{itemize}
+	\item \textbf{Procesamiento}: se recibe un \texttt{MultipartFile}; el nombre original se limpia de rutas y
+	      caracteres especiales.
+	\item \textbf{Validación por contenido}: el formato se comprueba con los primeros bytes del archivo
+	      (\emph{número mágico}) y no con la extensión ni con el tipo que declara el cliente. Un \texttt{.txt}
+	      renombrado a \texttt{.mp3} se rechaza con 400.
+	\item \textbf{Límites por categoría}: audio \texttt{.mp3} hasta 20~MB; portada JPG, PNG o WEBP hasta 5~MB;
+	      contrato PDF hasta 10~MB.
+	\item \textbf{Almacenamiento}: columna \texttt{BYTEA} de la tabla \texttt{archivo}, con el tipo MIME detectado.
+	\item \textbf{Recuperación}: \texttt{GET /api/archivos/\{id\}} devuelve el archivo para mostrarlo o reproducirlo.
+	      Admite peticiones \texttt{Range} (respuesta 206), así el reproductor puede adelantar la pista.
+	      \texttt{/descargar} lo entrega como adjunto con su nombre original.
+\end{itemize}
+
+\begin{lstlisting}[caption={Validación de la pista de audio por su contenido}]
+/** MP3: etiqueta ID3 al inicio o una cabecera de trama MPEG (11 bits de sincronia en 1). */
+static boolean esMp3(byte[] d) {
+    if (empiezaCon(d, 0, "ID3".getBytes())) {
+        return true;
+    }
+    return d.length > 2 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xE0) == 0xE0;
+}
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Evidencia}}
+
+\begin{lstlisting}[language={}, numbers=none, caption={Subida de un demo con su pista y portada (curl)}]
+\end{lstlisting}
+\vspace{-1.2em}
+\lstinputlisting[language={}, numbers=none]{evidencias/subida.txt}
+
+\evidencia{24_app_subir.jpg}{Formulario de subida de demo en el cliente Angular}{app-subir}
+\evidencia{22_app_detalle.jpg}{Demo subido: portada y reproductor de la pista guardada en la base de datos}{app-detalle}
+\evidencia{05b_yb_archivos.jpg}{Archivos guardados en la tabla \texttt{archivo} de YugabyteDB}{yb-archivos}
+
+%################################################
+\section{\color{colorIPN}{Envío de correos (SMTP de Gmail)}}
+
+\texttt{CorreoService} usa \texttt{JavaMailSender} y \texttt{MimeMessageHelper} en modo multipart para enviar
+correos con versión de texto plano, versión HTML y adjuntos, por el servidor \texttt{smtp.gmail.com:587} con
+STARTTLS y una contraseña de aplicación de Google. Las credenciales se leen de las variables de entorno
+\texttt{MAIL\_USER} y \texttt{MAIL\_PASSWORD}; no están en el código.
+
+Las notificaciones automáticas (\texttt{NotificacionService}) se ejecutan con \texttt{@Async}: la petición del
+usuario no espera a Gmail y, si el envío falla, la operación principal no se revierte; el error queda en el log.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabularx}{\textwidth}{p{4cm}|X|p{3.2cm}}
+		\toprule
+		\textbf{Evento} & \textbf{Correo al artista} & \textbf{Adjunto} \\
+		\midrule
+		Alta de demo & Confirmación de recepción con folio y estado \emph{Pendiente} & -- \\
+		Cambio de estado & Nuevo estado y observaciones del evaluador & -- \\
+		Demo aprobado & Felicitación y aviso para firmar & Contrato PDF \\
+		Reenvío manual & Estado actual del demo & Contrato si está aprobado \\
+		Correo libre & Mensaje redactado por el personal & Archivo opcional \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Correos que envía el sistema}
+	\label{tab:correos}
+\end{table}
+
+\evidencia{30_correo_recibido.jpg}{Correo de confirmación de recepción de un demo}{correo-recibido}
+\evidencia{31_correo_aprobado.jpg}{Correo de demo aprobado con el contrato PDF adjunto}{correo-aprobado}
+\evidencia{26_contrato_pdf.jpg}{Contrato de grabación generado con OpenPDF}{contrato}
+
+%################################################
+\section{\color{colorIPN}{Documentación del API (Swagger UI)}}
+
+Se integró \texttt{springdoc-openapi-starter-webmvc-ui}. Cada controlador tiene \texttt{@Tag}, cada operación
+\texttt{@Operation} con resumen y descripción, sus parámetros \texttt{@Parameter} y sus posibles respuestas
+\texttt{@ApiResponse} (incluido el esquema \texttt{ErrorDTO}). Los DTO tienen \texttt{@Schema} con ejemplos, así
+\emph{Try it out} ya viene con datos válidos. La especificación se publica en \url{\urlapi/v3/api-docs} y la
+interfaz en \url{\urlapi/swagger-ui.html}.
+
+\evidencia{10_swagger_inicio.jpg}{Swagger UI del API desplegado}{swagger}
+\evidencia{11_swagger_subir.jpg}{Operación multipart para subir un demo con su pista y portada}{swagger-subir}
+\evidencia{12_swagger_respuesta.jpg}{Ejecución de un endpoint desde Swagger UI}{swagger-respuesta}
+
+%################################################
+\section{\color{colorIPN}{Cliente web (Angular)}}
+
+El cliente se construyó con componentes \emph{standalone}, carga diferida por ruta, \emph{signals} y formularios
+reactivos con las mismas validaciones del backend. Muestra distintas opciones según el rol: el artista ve y sube
+sus propios demos, autoriza y sube su contrato firmado; el personal evalúa, consulta reportes y administra personas
+y catálogos.
+
+\evidencia{20_app_login.jpg}{Inicio de sesión}{app-login}
+\evidencia{21_app_demos.jpg}{Catálogo de demos con portada y estado}{app-demos}
+\evidencia{23_app_reportes.jpg}{Reporte global del estado de los demos}{app-reportes}
+\evidencia{25_reporte_pdf.jpg}{Reporte en PDF filtrado por estado}{reporte-pdf}
+
+%################################################
+\section{\color{colorIPN}{Despliegue}}
+
+El \texttt{Dockerfile} tiene tres etapas: compila Angular con Node, compila el backend con Maven copiando el
+resultado de Angular a \texttt{static/}, y genera una imagen final solo con el JRE 25 y el \texttt{.jar}, que se
+ejecuta con un usuario sin privilegios. Render construye la imagen desde GitHub en cada \emph{push} a
+\texttt{main} y le asigna el puerto por la variable \texttt{PORT}. Las credenciales se capturan como variables de
+entorno del servicio, nunca en el repositorio.
+
+\evidencia{40_render_servicio.jpg}{Servicio web publicado en Render}{render}
+\evidencia{41_render_logs.jpg}{Registro del arranque de la API en Render}{render-logs}
+
+%################################################
+\section{\color{colorIPN}{Pruebas}}
+
+\begin{itemize}
+	\item \textbf{Pruebas unitarias} (JUnit 5, Mockito, AssertJ) del servicio de archivos: acepta un MP3 válido,
+	      rechaza un texto renombrado a \texttt{.mp3}, detecta el tipo de imagen real, aplica el límite de 5~MB y
+	      limpia rutas del nombre. Resultado: 6 pruebas, 0 fallos.
+	\item \textbf{Pruebas de integración manuales} contra PostgreSQL y contra la imagen Docker: inicio de sesión
+	      correcto e incorrecto (401), subida válida (201) y con archivo falso (400), artista que intenta evaluar
+	      (409), estado repetido (409), aprobación con contrato automático, autorización duplicada (409),
+	      eliminación de un género en uso (409), reporte PDF y eliminación en cascada de un demo con sus archivos.
+\end{itemize}
+
+%################################################
+\section{\color{colorIPN}{Código fuente y accesos}}
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabularx}{\textwidth}{p{4.5cm}|X}
+		\toprule
+		\textbf{Elemento} & \textbf{Valor} \\
+		\midrule
+		Repositorio (código fuente) & \url{\repo} \\
+		URL pública de la aplicación & \url{\urlapi} \\
+		Swagger UI & \url{\urlapi/swagger-ui.html} \\
+		\midrule
+		Base de datos & YugabyteDB Aeon (YSQL, compatible con PostgreSQL) \\
+		Host & \texttt{\dbhost} \\
+		Puerto & \texttt{5433} (SSL requerido: \texttt{sslmode=require}) \\
+		Nombre de la base & \texttt{minimusic} \\
+		Usuario & \texttt{\dbuser} \\
+		Contraseña & \texttt{\dbpassword} \\
+		\midrule
+		Usuario de prueba (administrador) & \texttt{admin.carlos} / \texttt{admin000} \\
+		Usuario de prueba (evaluador A\&R) & \texttt{diego.marroquin} / \texttt{eval1234} \\
+		Usuario de prueba (artista) & \texttt{nova.ray} / \texttt{pass1234} \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Credenciales y accesos para la validación}
+	\label{tab:accesos}
+\end{table}
+
+El plan gratuito de Render suspende el servicio después de 15 minutos sin tráfico; la primera petición posterior
+puede tardar alrededor de un minuto mientras se reactiva.
+
+%################################################
+\section{\color{colorIPN}{Conclusión}}
+
+En este avance el modelo relacional del primer entregable se transformó en un sistema completo y publicado. La
+migración a YugabyteDB exigió adaptar tipos de datos y llevó a ajustar el modelo: el correo de cada persona para las
+notificaciones y una tabla para los archivos, que en un contenedor efímero no pueden vivir en el disco. La API en
+Spring Boot concentra las reglas que antes eran acuerdos informales (quién evalúa, cuándo se genera un contrato,
+quién lo autoriza) y deja trazabilidad de cada decisión en la bitácora. La integración de archivos y correo cubre
+el ciclo real del demo: el artista lo sube, recibe avisos en cada etapa y obtiene su contrato sin intermediarios.
+Swagger documenta cada operación y Docker permitió desplegar frontend y backend como una sola unidad.
+
+Como siguiente paso se propone sustituir el inicio de sesión sencillo por autenticación con tokens (Spring
+Security y JWT) y mover los archivos a un almacenamiento de objetos cuando el volumen de demos crezca.
+
+%################################################
+\section{\color{colorIPN}{Referencias Bibliográficas}}
+\color{colorESCOM}{
+	\begin{thebibliography}{10}
+		\bibitem{Soundcharts} Soundcharts. \emph{What does A\&R mean in music?} Soundcharts Blog, 2026. [En línea]. Disponible en: \url{https://soundcharts.com/es/blog/what-does-ar-mean-in-music}
+		\bibitem{spring} VMware Tanzu. \emph{Spring Boot Reference Documentation}. [En línea]. Disponible en: \url{https://docs.spring.io/spring-boot/}
+		\bibitem{springdoc} springdoc. \emph{springdoc-openapi}. [En línea]. Disponible en: \url{https://springdoc.org/}
+		\bibitem{yugabyte} Yugabyte. \emph{YugabyteDB Aeon Documentation}. [En línea]. Disponible en: \url{https://docs.yugabyte.com/preview/yugabyte-cloud/}
+		\bibitem{angular} Google. \emph{Angular Documentation}. [En línea]. Disponible en: \url{https://angular.dev/}
+		\bibitem{render} Render. \emph{Docker on Render}. [En línea]. Disponible en: \url{https://render.com/docs/docker}
+		\bibitem{gmail} Google. \emph{Iniciar sesión con contraseñas de aplicación}. [En línea]. Disponible en: \url{https://support.google.com/accounts/answer/185833}
+	\end{thebibliography}
+}
+
+\end{document}

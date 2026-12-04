@@ -62,12 +62,8 @@ public class DemoController {
             content = @Content(schema = @Schema(implementation = ErrorDTO.class)))
     @ApiResponse(responseCode = "413", description = "Archivo demasiado grande",
             content = @Content(schema = @Schema(implementation = ErrorDTO.class)))
-    public DemoDTO subir(@Valid @ModelAttribute DemoFormulario datos,
-                         @Parameter(description = "Pista de audio .mp3 (max. 20 MB)")
-                         @RequestParam("audio") MultipartFile audio,
-                         @Parameter(description = "Portada JPG, PNG o WEBP (max. 5 MB, opcional)")
-                         @RequestParam(value = "portada", required = false) MultipartFile portada) {
-        return service.subir(datos, audio, portada);
+    public DemoDTO subir(@Valid @ModelAttribute DemoFormulario datos) {
+        return service.subir(datos, datos.audio(), datos.portada());
     }
 
     @PostMapping
