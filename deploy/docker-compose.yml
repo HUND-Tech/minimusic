@@ -12,6 +12,7 @@ services:
     environment:
       PORT: "8080"
       PUBLIC_URL: "https://${DOMINIO}"
+      CORS_ORIGINS: "https://${DOMINIO}"
     expose:
       - "8080"
     healthcheck:
